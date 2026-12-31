@@ -1,0 +1,552 @@
+/*
+ * 레이아웃과 글자 크기. 모든 테마가 공유한다.
+ * 색과 서체는 아래 변수로만 받고, 테마별 장식은 themes/<id>/<id>.css 에 둔다.
+ */
+:root {
+  --font-body:
+    -apple-system, BlinkMacSystemFont, Malgun Gothic, 맑은 고딕, helvetica,
+    Apple SD Gothic Neo, sans-serif;
+  --font-display: var(--font-body);
+  --font-masthead: var(--font-display);
+  --bg: #fff;
+  --paper: var(--bg);
+  --ink: #111;
+  --ink-muted: #666;
+  --ink-visited: #777;
+  --accent: var(--ink);
+  --rule: #ccc;
+  /* 배경 무늬까지 포함한 종이 전체. 넘어가는 장에도 같이 쓴다 */
+  --page-bg: var(--bg);
+  /* 접힌 자리의 광택 */
+  --sheen: 0.5;
+}
+
+/* 장마다 길이가 달라 스크롤바가 생겼다 사라져도 폭이 흔들리지 않게 한다 */
+html {
+  scrollbar-gutter: stable;
+}
+/* 웹폰트가 준비될 때까지 종이만 보여준다: themes/fontGate.ts */
+html[data-fonts='loading'] #root {
+  visibility: hidden;
+}
+body {
+  --swiper-navigation-size: 22px;
+  --swiper-theme-color: var(--accent);
+  font-family: var(--font-body);
+  font-size: 14px;
+  background: var(--page-bg);
+  color: var(--ink);
+  margin: 0;
+}
+p {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+.head {
+  text-align: center;
+  position: relative;
+}
+
+.head .title {
+  white-space: nowrap;
+  margin: 0;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-family: var(--font-masthead);
+  font-weight: 900;
+  font-size: 80px;
+  text-transform: uppercase;
+}
+
+.head .title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.subhead {
+  border-bottom: 2px solid var(--rule);
+  border-top: 2px solid var(--rule);
+  padding: 12px 0 12px 0;
+  color: var(--ink-muted);
+  font-size: 10px;
+  padding: 5px 0;
+}
+
+.column {
+  font-size: 14px;
+  line-height: 20px;
+  display: inline-block;
+  padding: 30px 10px;
+  vertical-align: top;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.column .headline {
+  text-align: left;
+  line-height: normal;
+  display: block;
+  margin: 0 auto;
+  text-transform: uppercase;
+  padding: 0 0 20px;
+}
+.column .headline a {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.column .headline .text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  flex: 1;
+  margin-right: 4px;
+}
+
+.column .headline a .see-more {
+  font-size: 12px;
+  color: var(--ink-visited);
+}
+
+.column .figure {
+  margin: 0 0 20px;
+}
+.column .figcaption {
+  font-style: italic;
+  font-size: 12px;
+}
+
+.column .toggle-button {
+  font-size: 12px;
+  background: transparent;
+  padding: 7px;
+  text-align: center;
+  display: block;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  cursor: pointer;
+  width: 100%;
+  margin-top: 15px;
+}
+
+.grid-container {
+  display: grid;
+  grid-template-columns: 33.3333% 33.3333% 33.3333%;
+  margin-right: -1px;
+  margin-bottom: -1px;
+}
+
+.media {
+  -webkit-filter: sepia(80%) contrast(1) opacity(0.8);
+  filter: sepia(80%) grayscale(1) contrast(1) opacity(0.8);
+  mix-blend-mode: multiply;
+  width: 100%;
+}
+.article {
+  padding: 7px 0;
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+}
+
+.article .article-title {
+  flex: 1;
+  font-weight: 400;
+  font-size: 13px;
+  margin: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.article .article-title.no-ellipsis {
+  white-space: normal;
+}
+
+.article .article-title.is-strike-through {
+  text-decoration: line-through;
+}
+
+.article:visited .article-title {
+  color: var(--ink-visited);
+}
+
+.article .article-thumbnail {
+  margin-right: 8px;
+}
+
+.article .article-thumbnail img {
+  display: block;
+  width: 60px;
+}
+
+.footer {
+  padding: 30px 0 50px;
+  text-align: center;
+  color: var(--ink-muted);
+  border-top: 2px solid var(--rule);
+  font-size: 14px;
+}
+.footer a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.footer .copyright {
+  font-weight: 700;
+}
+.footer .request {
+  margin-top: 5px;
+  font-size: 12px;
+}
+.category-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  text-transform: uppercase;
+  text-align: center;
+  margin: 0;
+  padding: 20px 0;
+}
+
+.swiper .swiper-button-next,
+.swiper .swiper-button-prev {
+  top: 35px;
+}
+
+.masthead {
+  position: relative;
+}
+.masthead-ear {
+  display: none;
+  white-space: pre-line;
+}
+.dateline-date:not(:empty)::after {
+  content: ' · ';
+}
+.category-kicker {
+  text-align: center;
+  font-size: 12px;
+}
+.article:hover .article-title {
+  text-decoration: underline;
+}
+.article:hover .article-title.is-strike-through {
+  text-decoration: line-through;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 기사: 제목을 누르면 요약이 펼쳐진다 (ArticleItem.tsx) */
+.column h3.headline {
+  margin: 0;
+  font-weight: inherit;
+}
+.story-heading {
+  margin: 0;
+  font-weight: 400;
+}
+.story-toggle {
+  display: grid;
+  grid-template-columns: 1fr 9px;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.story-title {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.story-toggle:hover .story-title {
+  text-decoration: underline;
+}
+.story-source {
+  grid-row: 2;
+  color: var(--ink-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+/* 더하기 표시. 펼치면 세로획이 사라진다 */
+.story-mark {
+  position: relative;
+  grid-area: 1 / 2;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+}
+.story-mark::before,
+.story-mark::after {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  background: currentColor;
+}
+.story-mark::after {
+  transform: rotate(90deg);
+}
+[aria-expanded='true'] > .story-mark::after {
+  transform: none;
+}
+.story-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+.story-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.story-body {
+  min-height: 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.story-body p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.story-body .story-original {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+.story-body .toggle-button {
+  box-sizing: border-box;
+  /* overflow: hidden 에 초점 테두리가 잘리지 않게 한다 */
+  width: calc(100% - 6px);
+  margin: 10px 3px 16px;
+  text-decoration: none;
+}
+.story-toggle:focus-visible {
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story-panel {
+    transition:
+      grid-template-rows 0.25s ease,
+      visibility 0.25s;
+  }
+  .story-mark::after {
+    transition: transform 0.25s ease;
+  }
+}
+
+.issue-lede {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 12px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.issue-no {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+.issue-status {
+  min-height: 50vh;
+  margin: 0 auto;
+  padding: 60px 20px;
+  box-sizing: border-box;
+  max-width: 320px;
+  text-align: center;
+}
+.archive {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.archive select {
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.archive option,
+.archive optgroup {
+  background: var(--bg);
+  color: var(--ink);
+}
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* page turn: themes/transitions.ts 의 pageTurn */
+.swiper.swiper-creative {
+  perspective: none;
+  overflow: visible;
+}
+.swiper.swiper-creative[data-turning] {
+  /* 화면보다 충분히 멀어야 종이가 카메라를 뚫고 나오지 않는다 */
+  perspective: max(2400px, 250vw);
+  perspective-origin: 50% var(--eye-y, 50%);
+}
+.swiper-creative:not([data-turning]) .swiper-wrapper {
+  transform-style: flat;
+}
+.swiper-creative .grid-container {
+  /* 바깥쪽 괘선은 잘라낸다 */
+  clip-path: inset(0 1px 1px 0);
+}
+#root {
+  overflow: hidden;
+  overflow: clip;
+}
+/*
+ * 장마다 내용 길이가 달라도 종이 크기는 모두 같아야 한다.
+ * autoHeight 가 움직이는 wrapper 높이(100cqh)에 종이와 그림자를 맞추고,
+ * 그보다 긴 내용은 잘라내 아래 장이 비어져 나오지 않게 한다.
+ */
+.swiper-creative .swiper-wrapper {
+  container-type: size;
+  transition-timing-function: cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+.swiper-creative .swiper-slide {
+  clip-path: inset(0 0 calc(100% - 100cqh) 0);
+}
+.swiper-creative .swiper-slide {
+  transform-style: flat;
+  backface-visibility: hidden;
+  transition-timing-function: cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+.swiper-creative .swiper-slide::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 100%;
+  height: 100cqh;
+  background: var(--paper);
+}
+.swiper-creative .swiper-slide-shadow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100%;
+  height: 100cqh;
+  z-index: 10;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.55),
+    rgba(0, 0, 0, 0.12) 45%,
+    rgba(0, 0, 0, 0.4)
+  );
+}
+
+/* page peel: themes/pagePeel.ts */
+.swiper-peel .swiper-wrapper {
+  transition: none;
+}
+.peel {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+.peel-front,
+.peel-back,
+.peel-shadow,
+.peel-back::after {
+  position: absolute;
+  inset: 0;
+}
+.peel-front,
+.peel-back {
+  background: var(--page-bg);
+  background-position-y: var(--paper-y);
+}
+.peel-back {
+  transform-origin: 0 0;
+}
+/* 앞면 활자가 뒤로 희미하게 비친다 */
+.peel-back > .page {
+  opacity: 0.14;
+}
+/* 접힌 자리의 둥근 명암 */
+.peel-back::after {
+  content: '';
+  background: linear-gradient(
+    var(--fold-angle),
+    rgba(0, 0, 0, 0.3) calc(50% + var(--fold-at)),
+    rgba(255, 255, 255, var(--sheen)) calc(50% + var(--fold-at) + 28px),
+    rgba(0, 0, 0, 0.07) calc(50% + var(--fold-at) + 90px),
+    rgba(0, 0, 0, 0.12)
+  );
+}
+.peel-shadow {
+  background: linear-gradient(
+    var(--fold-angle),
+    rgba(0, 0, 0, 0.45) calc(50% + var(--fold-at)),
+    rgba(0, 0, 0, 0.12) calc(50% + var(--fold-at) + 40px),
+    transparent calc(50% + var(--fold-at) + 140px)
+  );
+}
+
+/* 개발 서버에서만 렌더링되는 테마 전환기 */
+.theme-switcher {
+  margin-top: 16px;
+  padding: 4px 6px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: 12px var(--font-body);
+}
+
+/*________________________________________________________________________________________________________________________________*/
+/*MEDIAQUERIES*/
+@media only all and (max-width: 900px) {
+  .grid-container {
+    grid-template-columns: 50% 50%;
+  }
+}
+@media only all and (max-width: 600px) {
+  .grid-container {
+    grid-template-columns: 100%;
+    margin-right: 0;
+  }
+  .column {
+    border-right: 0;
+  }
+  .head .title {
+    font-size: 40px;
+  }
+}
+
+.subhead {
+  align-items: center;
+}
+.story-title,
+.issue-lede,
+.story-body p {
+  word-break: keep-all;
+}
+@media (max-width: 600px) {
+  .category-title {
+    font-size: 22px;
+  }
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="AI가 고르고 요약한 프론트엔드·디자인 시스템 소식지. 매일 아침 8시 발행." />
+  <meta property="og:title" content="FETimes" />
+  <meta property="og:description" content="디자인 시스템, AI, 프론트엔드, 디자인 트렌드, CSS, 접근성 소식을 매일 아침 한 장으로." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tsryu.github.io/fetimes/" />
+  <meta property="og:image" content="https://tsryu.github.io/fetimes/og.png" />
+  <title>FETimes</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="%PUBLIC_URL%/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="%PUBLIC_URL%/favicon-16x16.png">
+  <link rel="shortcut icon" href="%PUBLIC_URL%/favicon.ico">
+  <!-- 스크립트가 테마를 정하기 전 배경. DEFAULT_THEME_ID 를 바꾸면 이 색도 맞춘다 -->
+  <style>
+    html:not([data-theme]),
+    html:not([data-theme]) body {
+      background: #eae5d2;
+    }
+    html[data-mode='dark']:not([data-theme]),
+    html[data-mode='dark']:not([data-theme]) body {
+      background: #1b1a17;
+    }
+  </style>
+  <!-- 저장된 다크 모드를 첫 화면부터 적용한다. 저장은 src/ColorModeToggle.tsx -->
+  <script>
+    try {
+      if (localStorage.getItem('color-mode') === 'dark') {
+        document.documentElement.dataset.mode = 'dark';
+      }
+    } catch (e) {}
+  </script>
+  <!-- iOS 홈 화면 앱의 시작 이미지 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/1320x2868.png"
+    media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/1260x2736.png"
+    media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/1206x2622.png"
+    media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/1290x2796.png"
+    media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/1179x2556.png"
+    media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/1284x2778.png"
+    media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/1170x2532.png"
+    media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/1125x2436.png"
+    media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/1242x2688.png"
+    media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/828x1792.png"
+    media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/1242x2208.png"
+    media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+  <link rel="apple-touch-startup-image" href="%PUBLIC_URL%/splash/750x1334.png"
+    media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+  <link rel="manifest" href="%PUBLIC_URL%/site.webmanifest">
+  <link rel="mask-icon" href="%PUBLIC_URL%/safari-pinned-tab.svg" color="#1c1b18">
+  <meta name="msapplication-TileColor" content="#eae5d2">
+  <meta name="theme-color" content="#eae5d2">
+</head>
+
+<body>
+  <noscript>이 페이지를 보려면 자바스크립트를 켜 주세요.</noscript>
+  <div id="root"></div>
+</body>
+
+</html>
