@@ -14,6 +14,8 @@ export interface Article {
 export interface TopicSection {
   id: string;
   name: string;
+  /** Slack 알림에 쓰는 한두 문장 소개 */
+  brief?: string;
   articles: Article[];
 }
 

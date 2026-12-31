@@ -4,7 +4,7 @@
     {"name": "Brad Frost", "url": "https://bradfrost.com/feed/"},
     {"name": "Nathan Curtis (EightShapes)", "url": "https://medium.com/feed/@nathanacurtis"},
     {"name": "Figma Blog", "url": "https://www.figma.com/blog/feed/atom.xml"},
-    {"name": "Design Systems News", "url": "https://designsystems.news/feed.xml"},
+    {"name": "Design Systems News", "url": "https://designsystems.news/rss.xml"},
     {"name": "Storybook", "url": "https://storybook.js.org/blog/rss/"},
 
     {"name": "Matt Pocock (AI Hero)", "url": "https://www.aihero.dev/rss.xml"},
@@ -37,7 +37,7 @@
     {"name": "Nielsen Norman Group", "url": "https://www.nngroup.com/feed/rss/"},
     {"name": "UX Collective", "url": "https://uxdesign.cc/feed"},
     {"name": "Codrops", "url": "https://tympanus.net/codrops/feed/"},
-    {"name": "It's Nice That", "url": "https://www.itsnicethat.com/rss"},
+    {"name": "It's Nice That", "url": "https://feeds2.feedburner.com/itsnicethat/SlXC"},
     {"name": "Awwwards", "url": "https://www.awwwards.com/blog/feed/"},
     {"name": "A List Apart", "url": "https://alistapart.com/main/feed/"},
 
@@ -52,16 +52,15 @@
 
     {"name": "Adrian Roselli", "url": "https://adrianroselli.com/feed"},
     {"name": "Sara Soueidan", "url": "https://www.sarasoueidan.com/blog/index.xml"},
-    {"name": "Hidde de Vries", "url": "https://hidde.blog/feed/"},
+    {"name": "Hidde de Vries", "url": "https://hidde.blog/feed"},
     {"name": "Scott O'Hara", "url": "https://www.scottohara.me/feed.xml"},
-    {"name": "TPGi", "url": "https://www.tpgi.com/feed/"},
     {"name": "Deque", "url": "https://www.deque.com/feed/"},
     {"name": "The A11Y Project", "url": "https://www.a11yproject.com/feed/feed.xml"}
   ],
   "hackerNews": ["css", "react", "typescript", "frontend", "browser", "accessibility", "design system", "web components"],
   "bluesky": [
     "joshwcomeau.com", "mattpocock.com", "kentcdodds.com", "danabra.mov", "tkdodo.eu", "una.im", "nerdy.dev",
-    "bram.us", "sarasoueidan.com", "adrianroselli.com", "bradfrost.com", "simonwillison.net", "stefanjudis.com",
-    "chriscoyier.net", "wesbos.com", "jensimmons.bsky.social", "addyosmani.com", "piccalil.li", "css-tricks.com"
+    "bram.us", "sarasoueidan.com", "bradfrost.com", "simonwillison.net", "stefanjudis.com",
+    "chriscoyier.net", "wesbos.com", "jensimmons.bsky.social", "piccalil.li", "css-tricks.com"
   ]
 }

@@ -543,29 +543,69 @@ articles 의 각 글을 body 만 근거로 요약한다. body 에 없는 사실,
 - title: 내용을 알 수 있는 자연스러운 한국어 제목. 45자 이내. 과장하지 않는다. 제품명과 기술 용어는 원어를 유지한다.
 - summary: 3~5개의 문자열. 하나가 한 줄이며 한두 문장, 90자 안팎이다. 첫 줄은 무엇에 관한 글인지, 가운데는 핵심 내용, 마지막 줄은 실무에서 알아둘 점을 쓴다.
 - 원문 문장을 그대로 옮기지 말고 자신의 말로 다시 쓴다. '~합니다' 체로 통일한다. 마크다운과 줄바꿈은 쓰지 않는다.
+- body 가 유료 글이나 도입부처럼 중간에서 끊겼으면 partial 을 true 로 한다. 단 cut_by_us 가 true 이면 분량 때문에 잘라 보낸 것이니 false 로 둔다. 이때 공개된 부분만 요약하고, 글이 끊겼다는 말은 요약에 쓰지 않는다.
 - body 가 글이 아니거나(로그인 안내, 오류 화면 등) 요약할 내용이 없으면 ok 를 false 로 한다."""
-    schema = obj(articles=array(obj(id=STRING, ok={"type": "boolean"}, title=STRING, summary=array(STRING))))
+    schema = obj(articles=array(obj(id=STRING, ok={"type": "boolean"}, partial={"type": "boolean"}, title=STRING, summary=array(STRING))))
     flat = [i for _, items in chosen for i in items]
-    written = {}
+    known, written = {i["id"]: i for i in flat}, {}
     for start in range(0, len(flat), 6):
         batch = flat[start : start + 6]
-        payload = {"articles": [{"id": i["id"], "title": i["title"], "source": i["source"], "body": i["body"]} for i in batch]}
+        payload = {"articles": [{"id": i["id"], "title": i["title"], "source": i["source"], "body": i["body"], "cut_by_us": len(i["body"]) >= ARTICLE_CHARS} for i in batch]}
         for article in ask_claude(system, payload, schema)["articles"]:
             lines = [re.sub(r"\s+", " ", line).strip() for line in article["summary"]]
             lines = [line for line in lines if line][:5]
-            if article["ok"] and article["title"].strip() and len(lines) >= 3:
+            if article["id"] in known and article["ok"] and article["title"].strip() and len(lines) >= 3:
+                known[article["id"]]["excerptOnly"] |= article["partial"]
                 written[article["id"]] = (re.sub(r"\s+", " ", article["title"]).strip(), lines)
     return written
 
 
-def write_headline(sections):
-    titles = [a["title"] for s in sections for a in s["articles"]]
-    system = f"너는 한국어 소식지 FETimes 의 편집장이다. {READER} {GUARD} 오늘 실린 글 제목을 보고 전체를 소개하는 머리말을 한 문장, 70자 이내, '~합니다' 체로 쓴다. 과장과 마크다운은 쓰지 않는다."
+def write_intro(sections):
+    """머리말을 돌려주고, 묶음마다 Slack 에 올릴 한두 문장 소개(brief)를 채운다."""
+    system = f"""너는 한국어 소식지 FETimes 의 편집장이다. {READER} {GUARD}
+오늘 실린 글을 보고 소개 문구를 쓴다. 모두 '~합니다' 체로 쓰고 과장과 마크다운은 쓰지 않는다.
+- headline: 오늘 소식 전체를 소개하는 한 문장. 70자 이내.
+- sections: 묶음마다 id 와 brief. brief 는 휴대폰에서 훑어보는 사람을 위한 한두 문장이며 모두 합쳐 120자 이내다.
+  - 글을 하나씩 나열하지 말고, 이 묶음에서 무슨 이야기가 오가는지 핵심만 이어서 말한다. 모든 글을 언급할 필요는 없다.
+  - 옆자리 동료에게 말하듯 쉽게 쓴다. 전문 용어와 API 이름은 꼭 필요한 것만 쓰고, 한 문장에 내용을 하나만 담는다.
+  - '~에 관한 글입니다', '~를 다룹니다' 같은 설명 대신 내용 자체를 말한다. 주어진 요약에 없는 내용은 쓰지 않는다."""
+    payload = {"sections": [
+        {"id": s["id"], "name": s["name"], "articles": [{"title": a["title"], "summary": a["summary"]} for a in s["articles"]]}
+        for s in sections
+    ]}
+    headline, briefs = "", {}
     try:
-        return re.sub(r"\s+", " ", ask_claude(system, {"titles": titles}, obj(headline=STRING))["headline"]).strip()[:160]
+        answer = ask_claude(system, payload, obj(headline=STRING, sections=array(obj(id=STRING, brief=STRING))))
+        headline = re.sub(r"\s+", " ", answer["headline"]).strip()[:160]
+        briefs = {s["id"]: re.sub(r"\s+", " ", s["brief"]).strip() for s in answer["sections"]}
     except RuntimeError as error:
         log(str(error))
-        return f"오늘은 ‘{titles[0]}’ 등 {len(titles)}건을 전합니다."
+    for section in sections:
+        section["brief"] = briefs.get(section["id"]) or ", ".join(a["title"] for a in section["articles"][:2])
+    if headline:
+        return headline
+    return f"오늘은 ‘{sections[0]['articles'][0]['title']}’ 등 {sum(len(s['articles']) for s in sections)}건을 전합니다."
+
+
+def write_shares(issue):
+    """팀원에게 전할 때 복사해 쓰는 문구. 개인 말투라 사이트에는 올리지 않고 .work 에만 둔다."""
+    path = WORK / "shares" / f"{issue['date']}.json"
+    if path.exists():
+        return
+    system = f"""너는 14~15년차 프론트엔드 개발자가 팀 채팅방에 글을 공유할 때 쓸 문구를 대신 쓴다. {GUARD}
+글마다 title 과 summary 만 근거로 text 를 쓴다.
+- 두세 문장, 모두 합쳐 150자 이내. 읽고 와서 동료에게 전해 주는 편한 존댓말이다.
+- 말투는 "~가 ~한다고 합니다. ~하더군요."처럼 전해 듣고 알게 된 느낌으로 쓴다. '~다고 합니다', '~더군요', '~네요', '~라고 하네요'를 자연스럽게 섞고 같은 어미를 잇달아 쓰지 않는다.
+- 첫 문장에 무슨 소식인지, 다음 문장에 눈여겨볼 점을 쓴다. 글을 직접 써 봤거나 적용해 본 것처럼 쓰지 않는다.
+- 인사, 제목, 링크, 이모지, 마크다운, 줄바꿈은 넣지 않는다. summary 에 없는 내용은 쓰지 않는다."""
+    payload = {"articles": [{"id": a["id"], "title": a["title"], "summary": a["summary"]} for s in issue["sections"] for a in s["articles"]]}
+    try:
+        answer = ask_claude(system, payload, obj(shares=array(obj(id=STRING, text=STRING))))
+    except RuntimeError as error:
+        log(f"공유 문구 {error}")
+        return
+    path.parent.mkdir(exist_ok=True)
+    write_json(path, {s["id"]: re.sub(r"\s+", " ", s["text"]).strip() for s in answer["shares"]})
 
 
 # ---------------------------------------------------------------- 저장, 배포
@@ -621,7 +661,7 @@ def create_issue(date, now):
         "date": date,
         "no": len([p for p in ISSUES.glob("20*.json") if p.stem < date]) + 1,
         "publishedAt": now.isoformat(timespec="seconds"),
-        "headline": write_headline(sections),
+        "headline": write_intro(sections),
         "sections": sections,
     }
     write_json(ISSUES / f"{date}.json", issue)
@@ -679,10 +719,68 @@ def slack_message(issue, live):
     if not live:
         lines.append("⚠️ 배포가 아직 끝나지 않았습니다. 몇 분 뒤에 열어 주세요.")
     for section in issue["sections"]:
-        lines += ["", f"**{section['name']}**"]
-        for article in section["articles"]:
-            lines.append(f"• {slack_text(article['title'])}: {slack_text(article['summary'][0])}")
+        lines += ["", f"**{slack_text(section['name'])}**", slack_text(section["brief"])]
+    lines += ["", "💬 스레드에 원문 목록이 있습니다. `1,2,3`을 남기면 요약을, `3 공유`를 남기면 팀원에게 보낼 문구를 드립니다."]
     return "\n".join(lines)
+
+
+def slack_article_list(issue):
+    """스레드에 올릴 원문 목록. 번호는 호 전체에서 이어진다 (hermes-plugin 이 같은 순서로 센다)."""
+    lines, number = ["**원문 목록**"], 0
+    for section in issue["sections"]:
+        lines += ["", f"**{slack_text(section['name'])}**"]
+        for article in section["articles"]:
+            number += 1
+            url = article["url"].replace("(", "%28").replace(")", "%29").replace(" ", "%20")
+            lines.append(f"{number}. [{slack_text(article['title'])}]({url}) · {slack_text(article['source'].split(' · ')[0])}")
+    return "\n".join(lines)
+
+
+def hermes_send(target, text):
+    """Hermes 로 Slack 에 보내고 메시지 번호(ts)를 돌려준다."""
+    folder = pathlib.Path(os.environ.get("LOCALAPPDATA", "")) / "hermes" / "bin"
+    program = next((str(folder / n) for n in ("hermes.exe", "hermes.cmd") if (folder / n).exists()), None) or shutil.which("hermes")
+    if not program:
+        raise RuntimeError("Hermes 를 찾지 못했습니다")
+    # 예약 작업 안에서 보내면 중복 발송으로 보고 건너뛰므로 그 표시를 지운다
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("HERMES_CRON_", "HERMES_SESSION_"))}
+    env["PYTHONUTF8"] = "1"
+    body = WORK / "message.txt"
+    body.write_text(text, encoding="utf-8")
+    done = subprocess.run([program, "send", "--to", target, "--file", str(body), "--json"], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", env=env, timeout=180, **hidden_window())
+    start = done.stdout.find("{")
+    try:
+        answer = json.loads(done.stdout[start:]) if start >= 0 else {}
+    except ValueError:
+        answer = {}
+    if done.returncode or not answer.get("success") or not answer.get("message_id"):
+        raise RuntimeError(f"Slack 전송 실패: {answer.get('error') or (done.stderr or done.stdout).strip()[-300:]}")
+    return str(answer["message_id"])
+
+
+def announce(issue, live):
+    """알림을 올리고 그 스레드에 원문 목록을 단다. 직접 보낼 수 없으면 알림만 출력한다."""
+    target = os.environ.get("FETIMES_SLACK_TARGET")
+    if not target:
+        print(slack_message(issue, live))
+        return
+    try:
+        thread = hermes_send(target, slack_message(issue, live))
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        log(str(error))
+        print(slack_message(issue, live))
+        return
+    path = WORK / "threads.json"
+    threads = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    threads[thread] = issue["date"]
+    write_json(path, dict(list(threads.items())[-400:]))
+    try:
+        hermes_send(f"{target}:{thread}", slack_article_list(issue))
+        log(f"Slack 알림과 원문 목록 전송: {thread}")
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        log(f"원문 목록 {error}")
+        print("⚠️ 스레드에 원문 목록을 달지 못했습니다. 번호를 남기면 요약은 받을 수 있습니다.")
 
 
 # ---------------------------------------------------------------- 실행
@@ -722,6 +820,10 @@ def main():
         path = ISSUES / f"{date}.json"
         # 앞선 실행이 배포 단계에서 멈췄으면 만들어 둔 호를 그대로 쓴다
         issue = json.loads(path.read_text(encoding="utf-8")) if path.exists() else create_issue(date, now)
+        if not all(section.get("brief") for section in issue["sections"]):
+            write_intro(issue["sections"])
+            write_json(path, issue)
+        write_shares(issue)
         if args.dry_run:
             print(slack_message(issue, True))
             return
@@ -733,7 +835,7 @@ def main():
         push(issue)
         live = wait_until_live(date)
         log("배포 확인" if live else "배포 확인 시간 초과")
-        print(slack_message(issue, live))
+        announce(issue, live)
         announced.touch()
     except Exception as error:
         log(f"실패: {type(error).__name__}: {error}")

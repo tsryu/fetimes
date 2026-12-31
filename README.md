@@ -12,6 +12,7 @@ https://tsryu.github.io/fetimes/
 - `public/issues/`: 발행한 호. 날짜별 JSON 파일이며 중복 확인의 기준이기도 합니다.
 - `tools/sources.json`: 수집할 매체 목록. 여기에 추가하거나 빼면 다음 호부터 반영됩니다.
 - `tools/publish.py`: 수집, 선별, 요약, 배포를 맡는 프로그램. 매일 PC에서 실행됩니다.
+- `tools/hermes-plugin/`: Slack 알림 스레드에 글 번호를 남기면 요약이나 공유 문구를 답하는 Hermes 플러그인입니다.
 - `.github/workflows/deploy.yml`: `main`에 올라오면 빌드해서 GitHub Pages에 배포합니다.
 
 ## 명령

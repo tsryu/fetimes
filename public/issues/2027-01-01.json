@@ -1,0 +1,276 @@
+{
+ "date": "2027-01-01",
+ "no": 2,
+ "publishedAt": "2027-01-01T07:35:27+09:00",
+ "headline": "디자인 시스템 실전 팁과 CSS 손맛, 에이전트 활용과 AI 시대의 판단을 전합니다",
+ "sections": [
+  {
+   "id": "s1",
+   "name": "현장의 디자인 시스템",
+   "articles": [
+    {
+     "id": "c6d3b0d4",
+     "title": "디자인 시스템은 이미 페이지 안에 있습니다",
+     "originalTitle": "Your Design System Is Already Hiding in Your Pages",
+     "source": "Design Systems Collective",
+     "url": "https://www.designsystemscollective.com/your-design-system-is-already-hiding-in-your-pages-d98051bc848b",
+     "publishedAt": "2026-12-29T11:10:39+00:00",
+     "summary": [
+      "디자인 시스템을 새로 만들기보다 제품에 이미 흩어져 있는 패턴을 정리하자는 부동산 사이트 리디자인 사례입니다.",
+      "감사에서 이슈 77건(우선순위 높음 11건)을 기록했고, 기존 요소로 키트를 구성해 매물 페이지를 3주 일찍 개발에 넘겼습니다.",
+      "필요를 묻지 않고 고립된 채 컴포넌트를 새로 만들면, 디자이너는 우회하고 개발자는 포크해 화면이 다시 어긋난다고 경고합니다.",
+      "설계 전에 감사로 문제와 잘 작동하는 부분을 함께 기록하고, 핵심 경험부터 손대며, 명세는 화면이 아닌 키트에 두라고 권합니다."
+     ]
+    },
+    {
+     "id": "603d0881",
+     "title": "디자인 시스템을 개발 인수인계와 연결한 방법",
+     "originalTitle": "How We Connected Our Design System to Engineering Delivery",
+     "source": "Design Systems Collective",
+     "url": "https://www.designsystemscollective.com/how-we-connected-our-design-system-to-engineering-delivery-637ae5538d6f",
+     "publishedAt": "2026-12-31T11:09:26+00:00",
+     "summary": [
+      "11명 규모의 통신 셀프서비스 앱 팀이 동료 부재 시에도 작업을 이어받도록 디자인 시스템과 개발 문서를 연결한 사례입니다.",
+      "Notion에 제안서, 모바일 시스템 설계, 컴포넌트 사전을 묶고 브랜치 전략과 BDD 명세를 더해 휴가자의 작업을 다른 개발자가 이어갔습니다.",
+      "컴포넌트 사전의 사용처 기록이 여러 칸에 흩어지면 회귀 테스트 대상을 놓칠 수 있어, 사용처마다 양방향 링크를 두자고 제안합니다.",
+      "요금제 카드처럼 자격 판단은 기능이 맡고 공용 UI는 받은 데이터만 표시하게 하며, 화면뿐 아니라 UI에 전달된 데이터도 검증하라고 권합니다."
+     ]
+    },
+    {
+     "id": "239f8c9e",
+     "title": "금액을 보여주는 화면을 위한 UI 규칙 10가지",
+     "originalTitle": "Finance UI checklist: 10 rules for money screens",
+     "source": "Design Systems Collective",
+     "url": "https://www.designsystemscollective.com/finance-ui-checklist-10-rules-for-money-screens-635bdcdade40",
+     "publishedAt": "2026-12-25T11:12:10+00:00",
+     "summary": [
+      "핀테크·투자 제품처럼 돈을 다루는 화면에서 사용자가 숫자를 믿고 비교할 수 있게 하는 UI 점검 목록입니다.",
+      "숫자는 font-variant-numeric: tabular-nums를 적용해 오른쪽 정렬하고, 소수 자릿수를 통일하며, 음수에는 하이픈 대신 − 기호를 씁니다.",
+      "증감에는 부호를 붙이고 초록·빨강은 손익에만 쓰며, 브랜드 색은 금액이 아닌 액션·링크·선택에 사용합니다.",
+      "합계에는 통화를 표기하고 구성 항목의 합과 맞춰야 하며, 거래 확정 전에는 금액, 수수료, 결과를 보여줘야 합니다."
+     ]
+    }
+   ],
+   "brief": "새로 만들기보다 이미 있는 패턴을 정리하자고 합니다. 개발 인수인계와 금액 화면 규칙도 챙깁니다."
+  },
+  {
+   "id": "s2",
+   "name": "CSS·HTML 손맛 다듬기",
+   "articles": [
+    {
+     "id": "73ece248",
+     "title": "HTML의 IDREF를 CSS 선택자로 대체하는 selectorrefs",
+     "originalTitle": "Replacing IDREFs with CSS Selectors in HTML using selectorrefs",
+     "source": "Bramus",
+     "url": "https://www.bram.us/2026/12/20/replacing-idrefs-with-css-selectors-in-html-using-selectorrefs/",
+     "publishedAt": "2026-12-20T13:58:47+00:00",
+     "summary": [
+      "for, popovertarget, aria-* 속성에 전역 id 대신 CSS 선택자를 쓰게 해주는 실험적 prolyfill selectorrefs를 소개하는 글입니다.",
+      "$(+ input), $.next, $.closest() 같은 표현을 해석해 충돌 없는 ID를 자동 생성하고 MutationObserver로 동기화하며 Shadow DOM도 지원합니다.",
+      "브라우저와 보조 기술에는 표준 ID 관계가 그대로 노출되지만, 스크립트가 실행되지 않으면 참조가 연결되지 않습니다.",
+      "상대 선택자는 DOM 구조가 바뀌면 조용히 끊길 수 있으므로, 견고한 선택자를 쓰고 자동 접근성 검사를 함께 두는 것이 좋습니다."
+     ]
+    },
+    {
+     "id": "4356eac8",
+     "title": "브라우저에서 내비게이션 설계하기",
+     "originalTitle": "Designing a navigation in the browser",
+     "source": "Ahmad Shadeed",
+     "url": "https://ishadeed.com/article/navigation-in-the-browser/",
+     "publishedAt": "2026-12-21T00:00:00+00:00",
+     "summary": [
+      "Ahmad Shadeed가 어린이 웹사이트를 예로 내비게이션을 브라우저에서 단계별로 설계하는 과정을 설명한 글입니다.",
+      "꾸미기 전에 사용 환경, 대상, 헤더 안의 위치, 현재와 미래의 링크 수를 따져야 하며, 항목이나 CTA 버튼이 늘면 레이아웃이 깨질 수 있습니다.",
+      "flex: 1로 남는 공간을 채우고, 목록에는 fit-content와 margin-inline: auto를 적용해 배경 폭을 콘텐츠에 맞춥니다.",
+      "클릭 영역을 넓히려면 패딩을 목록이 아닌 링크에 주고, 세로 패딩이 높이에 반영되도록 링크를 inline-flex 등으로 바꿔야 합니다."
+     ]
+    },
+    {
+     "id": "cab2bb89",
+     "title": "CSS Typed Arithmetic으로 animation-speed 구현",
+     "originalTitle": "CSS animation-speed with CSS Typed Arithmetic",
+     "source": "Bramus",
+     "url": "https://www.bram.us/2026/12/19/css-animation-speed-with-css-typed-arithmetic/",
+     "publishedAt": "2026-12-19T15:48:15+00:00",
+     "summary": [
+      "CSS에 없는 animation-speed를 Typed Arithmetic으로 흉내 내 이동 거리가 달라도 같은 속도로 움직이게 하는 방법입니다.",
+      "거리를 150px / 1s 같은 커스텀 속성으로 나누면 길이 단위가 상쇄돼 시간 값이 되며, 각도 값에도 같은 방식을 쓸 수 있습니다.",
+      "속도 변수는 등록하지 않고 괄호로 감싸야 하며, 유동 너비는 100cqi나 anchor-size()로 거리를 구할 수 있습니다.",
+      "Chrome 140, Firefox 158, Safari 26에서 지원하지만, 배포 전 @supports로 확인하고 기존 duration 값으로 대체하는 것이 좋습니다."
+     ]
+    },
+    {
+     "id": "730821ea",
+     "title": "겹친 요소에 사실적인 그림자를 만드는 CSS 기법",
+     "originalTitle": "Creating Realistic Shadows When Elements Overlap",
+     "source": "Frontend Masters Boost",
+     "url": "https://blog.master.dev/creating-realistic-shadows-when-elements-overlap/",
+     "publishedAt": "2026-12-30T13:26:30+00:00",
+     "summary": [
+      "높이가 다른 UI 요소가 겹칠 때 기존 box-shadow 방식이 어색해지는 문제와 해법을 다룬 글입니다.",
+      "페이지 기준 높이로 그린 그림자는 다른 요소 위에 떨어져도 똑같이 크고 흐려 깊이감이 깨집니다.",
+      "그림자는 드리우는 면과 받는 면의 높이 차이를 따라야 하므로, 받는 면이 직접 그리도록 뒤집습니다.",
+      "카드 안에 overflow: clip과 pointer-events: none을 준 레이어를 두고 --delta-z로 크기를 계산합니다.",
+      "그림자가 은은한 화면에서는 차이가 잘 안 보일 수 있으니 겹침과 그림자 강도를 보고 적용하시면 됩니다."
+     ]
+    },
+    {
+     "id": "05c66922",
+     "title": "웹 데모 녹화를 스크립트로 재현하는 Democorder 공개",
+     "originalTitle": "Introducing “The Democorder”: Scripted, Reproducible Web Demo Recordings",
+     "source": "Bramus",
+     "url": "https://www.bram.us/2026/12/30/the-democorder/",
+     "publishedAt": "2026-12-30T16:40:34+00:00",
+     "summary": [
+      "Bramus가 웹 데모 녹화를 스크립트로 작성해 반복 재현하는 도구 The Democorder를 소개했습니다.",
+      "URL, 뷰포트, fps와 동작 순서를 recording.json에 적으며 JSON Schema와 TypeScript 타입을 제공합니다.",
+      "클릭, 입력, 스크롤, 다크 모드와 모션 감소 설정 전환 등 21가지 동작을 지원합니다.",
+      "CLI는 Puppeteer나 Playwright 없이 CDP로 Chrome을 제어하고, ffmpeg로 MP4를 만듭니다.",
+      "녹화 정의가 일반 텍스트라서 데모 코드와 함께 Git에 넣고 변경 내역을 비교할 수 있습니다."
+     ]
+    }
+   ],
+   "brief": "속도가 일정한 애니메이션, 겹친 그림자, 내비게이션처럼 자잘한 마감을 CSS로 다듬습니다."
+  },
+  {
+   "id": "s3",
+   "name": "에이전트와 일하는 법",
+   "articles": [
+    {
+     "id": "e47819a7",
+     "title": "GitHub 직원들이 매일 쓰는 Copilot 스킬 활용법",
+     "originalTitle": "These are the Copilot skills GitHub employees use every day",
+     "source": "GitHub Blog",
+     "url": "https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/",
+     "publishedAt": "2026-12-21T16:00:00+00:00",
+     "summary": [
+      "GitHub 직원 5명이 자동화한 업무를 예로 들어 Copilot 에이전트 스킬 만드는 법을 안내하는 글입니다.",
+      "스킬은 작업 시점과 방법을 적은 SKILL.md가 담긴 폴더이며, PR로 검토하며 팀이 함께 다듬을 수 있습니다.",
+      "문서 검토 대상 찾기, 계약 요약 원문 대조, 영상 자막 배치, 답변 확인, 가동률 목표 비교를 소개합니다.",
+      "준비 작업은 맡기되 판단과 최종 검토는 사람이 하는 방식이 공통적으로 강조됩니다.",
+      "처음에는 손으로 확인할 만큼 작게 만들고, 권한은 지침이 아닌 도구의 권한 설정으로 제한해야 합니다."
+     ]
+    },
+    {
+     "id": "178c2edf",
+     "title": "에이전트를 위해 설계한 WebGPU 라이브러리 vgpu",
+     "originalTitle": "Building vgpu, a WebGPU library designed by and for agents",
+     "source": "Vercel",
+     "url": "https://vercel.com/blog/building-vgpu-a-webgpu-library-designed-by-and-for-agents",
+     "publishedAt": "2026-12-24T07:00:00+00:00",
+     "summary": [
+      "Vercel이 에이전트가 셰이더를 직접 렌더링하고 검증하도록 만든 오픈소스 라이브러리 vgpu를 소개했습니다.",
+      "브라우저와 Node.js에서 같은 API를 쓰며, Linux에서는 CPU 렌더러로 GPU 없이도 실행할 수 있습니다.",
+      "픽셀 값을 읽어 단정문으로 확인하고, 반사·굴절 같은 계산은 작은 테스트 셰이더로 따로 검증합니다.",
+      "시간과 해상도를 자동 주입하던 초기 API는 중복 선언 오류를 낳아, 입력을 명시하는 방식으로 바꿨습니다.",
+      "오류 없이 잘못 그려지는 화면은 이미지와 수치 테스트를 갖춰야 에이전트가 스스로 고칠 수 있습니다."
+     ]
+    },
+    {
+     "id": "e5d76d38",
+     "title": "브렌던 그레그의 AI 성능 최적화 프롬프트 활용법",
+     "originalTitle": "프롬프트 두 번으로 성능 분석부터 최적화 PR까지",
+     "source": "GeekNews",
+     "url": "https://news.hada.io/topic?id=40086",
+     "publishedAt": "2027-01-01T02:39:28+09:00",
+     "summary": [
+      "성능 엔지니어 브렌던 그레그가 AI 프롬프트와 에이전트로 최적화하는 방식을 소개한 글의 정리입니다.",
+      "먼저 CPU 프로파일에서 최적화 후보 10개를 뽑아 예상 향상 폭과 단점을 표로 비교하게 합니다.",
+      "번호를 골라 고치라고 하면 에이전트가 코드 수정, 테스트, 통계 검정을 거쳐 PR까지 작성합니다.",
+      "동료들은 성능 저하를 상시 탐지해 수정안을 내는 체계를 만들었지만, 승인은 아직 사람이 합니다.",
+      "댓글에서는 하드웨어 카운터 같은 구체적 데이터 요청이 효과적이며 코드 복잡도에 주의하라고 말합니다."
+     ]
+    },
+    {
+     "id": "22663acf",
+     "title": "SRE 개발자의 2026년 회고: AI가 바꾼 코딩과 일",
+     "originalTitle": "2026년 회고",
+     "source": "Outsider's Dev Story",
+     "url": "https://blog.outsider.ne.kr/1825",
+     "publishedAt": "2026-12-31T18:23:21+09:00",
+     "summary": [
+      "블로그 Outsider's Dev Story 필자가 코딩, 회사 일, 블로그와 팟캐스트를 돌아본 2026년 회고입니다.",
+      "AI 도입에 보수적이었으나 4월 무렵부터 에이전틱 코딩을 써서 블로그를 이전하고 서비스 15개를 돌립니다.",
+      "회사에서는 리서치와 PoC 비중이 늘었고, 낮아진 구현 비용 탓에 기능 과잉을 새로 고민합니다.",
+      "개인 프로젝트 코드는 읽지 않지만, 회사 코드는 불필요한 방어 코드와 장황함이 있어 직접 검토합니다.",
+      "구현이 빨라질수록 만들 기능을 가려내고 팀의 맥락을 따라갈 방법이 필요하다는 점이 참고할 만합니다."
+     ]
+    }
+   ],
+   "brief": "반복 작업은 에이전트에 맡기고 결과는 사람이 확인합니다. 검증할 방법을 주는 게 중요합니다."
+  },
+  {
+   "id": "s4",
+   "name": "AI에 맡길 수 없는 판단",
+   "articles": [
+    {
+     "id": "c5749160",
+     "title": "사용자가 책임질 수 있는 AI 추천 UX 설계하기",
+     "originalTitle": "Designing AI Recommendations Users Can Own",
+     "source": "Smashing Magazine",
+     "url": "https://smashingmagazine.com/2026/12/designing-ai-recommendations-users-can-own/",
+     "publishedAt": "2026-12-22T13:00:00+00:00",
+     "summary": [
+      "AI 추천을 받은 사용자가 결과에 책임지고 결정할 수 있도록 돕는 인터페이스 설계를 다룬 글입니다.",
+      "증거, 가정, 예상 영향, 개입 수단, 판단 근거를 결정 전에 보여줘야 하며, 설명만으로는 충분하지 않다고 봅니다.",
+      "맥락 없는 신뢰도 수치, 과도한 처리 로그, 영향을 알 수 없는 자동 실행을 대표적인 안티패턴으로 꼽습니다.",
+      "변경이 일어난 뒤에야 동의를 받거나 모든 추천에 같은 깊이의 설명을 붙이는 방식도 문제로 지적합니다.",
+      "AI UI 컴포넌트를 설계할 때는 작업의 위험도와 데이터 최신성에 맞춰 판단 지원 수준을 달리해야 합니다."
+     ]
+    },
+    {
+     "id": "fe388b55",
+     "title": "UX 리서치 종합을 AI에 맡길 때의 위험",
+     "originalTitle": "The danger of delegating UX research synthesis to AI",
+     "source": "UX Collective",
+     "url": "https://uxdesign.cc/the-danger-of-delegating-ux-research-synthesis-to-ai-d743f4f0b51e",
+     "publishedAt": "2026-12-27T14:03:39+00:00",
+     "summary": [
+      "사실만 담은 AI 요약도 리서치 전체를 왜곡해 제품팀을 오도할 수 있다고 짚는 글입니다.",
+      "리서치 종합은 증거 추출, 패턴 파악, 의미 해석, 제품 결정에 반영할 발견 선정이라는 네 가지 일로 나뉩니다.",
+      "인용문과 수치는 대조할 수 있지만, 해석과 권고는 수집 맥락, 빠진 내용, 다른 설명까지 따져 평가해야 합니다.",
+      "긴 문서 요약은 입력 중간의 정보를 덜 충실히 반영하는 경향이 있어, 소수 의견이 누락되거나 왜곡될 수 있습니다.",
+      "AI를 리서치에 쓰더라도 결론에서 원래 증거와 판단 과정을 추적하고 반박할 수 있게 남겨야 합니다."
+     ]
+    }
+   ],
+   "brief": "AI 추천과 요약은 근거를 따져볼 수 있어야 사람이 책임지고 결정합니다."
+  },
+  {
+   "id": "s5",
+   "name": "코드 속 숨은 유출",
+   "articles": [
+    {
+     "id": "fe59fc4e",
+     "title": "아이콘 속 1px 이미지에 숨은 카드 스키머",
+     "originalTitle": "아이콘 속 1px 이미지로 작동하는 카드 스키머를 발견함",
+     "source": "GeekNews",
+     "url": "https://news.hada.io/topic?id=40090",
+     "publishedAt": "2027-01-01T03:42:34+09:00",
+     "summary": [
+      "웹사이트 아이콘 안에 카드 정보를 훔치는 스키머가 숨어 있던 사례를 전한 글입니다.",
+      "보이지 않는 1px 이미지의 onload 속성이 '폰트'로 위장한 데이터를 JavaScript로 실행합니다.",
+      "스크립트는 실제 Stripe 결제 폼을 숨기고 가짜 폼으로 카드 정보를 가로챈 뒤 결제까지 정상 처리합니다.",
+      "주문 상품이 정상 도착해 눈치채기 어려우며, 댓글에서는 CSP 적용과 한계, 플러그인 취약점 가능성이 논의됐습니다."
+     ]
+    },
+    {
+     "id": "830da0bd",
+     "title": "AI 코딩 도구, 통계를 꺼도 고정 식별자 전송",
+     "originalTitle": "주요 AI 코딩 도구는 통계 수집을 꺼도 고정 식별자를 보낸다",
+     "source": "GeekNews",
+     "url": "https://news.hada.io/topic?id=40089",
+     "publishedAt": "2027-01-01T03:39:34+09:00",
+     "summary": [
+      "주요 AI 코딩 도구가 통계 수집을 꺼도 무엇을 전송하는지 요청을 분석한 실험을 소개하는 글입니다.",
+      "Claude Code는 프로필 ID를, Codex CLI는 설치 ID를 보내며 Codex는 Git 저장소의 경로, 원격 URL, 커밋 정보도 담습니다.",
+      "Antigravity IDE는 기기 ID가 남았고, Gemini CLI는 API 키 테스트에서 수집을 끄자 설치 ID가 사라졌습니다.",
+      "Cursor 일부 버전은 조건에 따라 Claude Code와 Codex 기록을 읽었지만, 수신 데이터에서 프롬프트 본문은 발견되지 않았습니다.",
+      "대부분 가상 데이터와 로컬 서버 실험이라 실제 보관·활용은 알 수 없으나, 업무 도입 전 전송 항목 점검이 필요합니다."
+     ]
+    }
+   ],
+   "brief": "아이콘 속에 카드 도둑 코드가 숨었습니다. AI 코딩 도구는 통계를 꺼도 식별자를 보냅니다."
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+name: fetimes
+version: "1.0"
+description: FETimes 알림 스레드에 글 번호를 남기면 그 글의 요약을 답한다
+provides_hooks:
+  - pre_gateway_dispatch
