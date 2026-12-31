@@ -51,7 +51,7 @@ export function IssuePage({
             </span>
             {issue.headline}
           </p>
-          <div className="grid-container">
+          <div className="grid-container" data-sections={issue.sections.length}>
             {issue.sections.map(section => (
               <section key={section.id} className={`column ${section.id}`}>
                 <h3 className="headline">

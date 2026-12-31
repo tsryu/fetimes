@@ -132,9 +132,24 @@ p {
 
 .grid-container {
   display: grid;
-  grid-template-columns: 33.3333% 33.3333% 33.3333%;
+  /* 묶음 수는 날마다 다르다. 6칸을 나눠 써서 줄이 비지 않게 한다 */
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   margin-right: -1px;
   margin-bottom: -1px;
+}
+
+@media (min-width: 901px) {
+  .grid-container > .column {
+    grid-column: span 2;
+  }
+  .grid-container[data-sections='1'] > .column {
+    grid-column: 1 / -1;
+  }
+  .grid-container[data-sections='2'] > .column,
+  .grid-container[data-sections='4'] > .column,
+  .grid-container[data-sections='5'] > .column:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
 }
 
 .media {
@@ -342,9 +357,9 @@ button:focus-visible {
 }
 
 .issue-lede {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 14px 12px;
+  margin: 0;
+  /* 글줄은 720px 까지만 쓰고, 아래 괘선은 양 끝까지 긋는다 */
+  padding: 14px max(12px, calc(50% - 360px));
   text-align: center;
   font-size: 14px;
   line-height: 1.6;
@@ -522,6 +537,9 @@ select:focus-visible {
 @media only all and (max-width: 900px) {
   .grid-container {
     grid-template-columns: 50% 50%;
+  }
+  .grid-container > .column:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 @media only all and (max-width: 600px) {

@@ -1,7 +1,8 @@
 # FETimes
 
-디자인 시스템, AI, 프론트엔드, 디자인 트렌드, CSS, 접근성 소식을 매일 아침 8시에 발행하는 소식지입니다.
-AI가 글을 고르고 요약하며, 화면은 [tsryu.github.io](https://github.com/tsryu/tsryu.github.io)의 디자인을 그대로 씁니다.
+디자인 시스템, AI, 프론트엔드, 디자인 트렌드, CSS, 접근성 소식을 중심으로 매일 아침 8시에 발행하는 소식지입니다.
+AI가 글을 고르고 요약하며, 묶음과 이름도 그날 모인 내용에 맞춰 정합니다.
+화면은 [tsryu.github.io](https://github.com/tsryu/tsryu.github.io)의 디자인을 그대로 씁니다.
 
 https://tsryu.github.io/fetimes/
 
