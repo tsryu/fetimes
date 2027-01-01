@@ -725,7 +725,7 @@ def slack_message(issue, live):
         lines.append("⚠️ 배포가 아직 끝나지 않았습니다. 몇 분 뒤에 열어 주세요.")
     for section in issue["sections"]:
         lines += ["", f"**{slack_text(section['name'])}**", slack_text(section["brief"])]
-    lines += ["", "💬 스레드에 원문 목록이 있습니다. `1,2,3`을 남기면 요약을, `3 공유`를 남기면 팀원에게 보낼 문구를 드립니다."]
+    lines += ["", "💬 스레드에 기사별 요약이 있습니다. `1,2,3`을 남기면 그 기사 요약을, `3 공유`를 남기면 팀원에게 보낼 문구를 드립니다."]
     return "\n".join(lines)
 
 
@@ -738,18 +738,16 @@ def rich(*parts):
     return {"type": "rich_text_section", "elements": list(parts)}
 
 
-def slack_blocks(issue, live):
-    """기사마다 접어 둔 칸 하나. 칸 제목은 한 줄에서 잘리므로 짧은 제목을 쓰고, 누르면 전체 제목, 요약, 원문 링크가 펼쳐진다."""
-    day = dt.date.fromisoformat(issue["date"])
+def slack_article_blocks(issue):
+    """스레드에 올릴 기사 목록. 기사마다 접힌 칸 하나이며, 누르면 전체 제목, 요약, 원문 링크가 펼쳐진다.
+
+    칸 제목은 한 줄에서 잘리므로 짧은 제목을 쓴다. 번호는 slack_article_list 와 같은 순서다.
+    """
     words = lambda text, **style: {"type": "text", "text": text, **({"style": style} if style else {})}
-    top = [words(issue["headline"] + "\n"), {"type": "link", "url": f"{SITE}?date={issue['date']}", "text": "오늘의 FETimes 읽기"}]
-    if not live:
-        top.append(words("\n⚠️ 배포가 아직 끝나지 않았습니다. 몇 분 뒤에 열어 주세요."))
-    blocks = [{"type": "header", "text": plain(f"🗞️ FETimes 제{issue['no']}호 · {day.month}월 {day.day}일 {'월화수목금토일'[day.weekday()]}요일")},
-              {"type": "rich_text", "elements": [rich(*top)]}]
+    blocks = []
     number = 0
     for section in issue["sections"]:
-        blocks.append({"type": "rich_text", "elements": [rich(words(section["name"], bold=True), words("\n" + section["brief"]))]})
+        blocks.append({"type": "rich_text", "elements": [rich(words(section["name"], bold=True))]})
         for article in section["articles"]:
             number += 1
             tail = [{"type": "link", "url": article["url"], "text": "원문 보기"}, words(" · " + article["source"].split(" · ")[0])]
@@ -762,12 +760,11 @@ def slack_blocks(issue, live):
                     rich(words(article["title"], bold=True)),
                     {"type": "rich_text_list", "style": "bullet", "elements": [rich(words(line)) for line in article["summary"]]},
                     rich(*tail)]}]})
-    blocks.append({"type": "context", "elements": [{"type": "mrkdwn", "text": "제목을 누르면 요약이 펼쳐집니다. 스레드에 `3 공유`를 남기면 팀원에게 보낼 문구를 드립니다."}]})
     return blocks
 
 
 def slack_article_list(issue):
-    """스레드에 올릴 원문 목록. 번호는 호 전체에서 이어진다 (hermes-plugin 이 같은 순서로 센다)."""
+    """접힌 칸을 보내지 못할 때 대신 올리는 원문 목록. 번호는 호 전체에서 이어진다 (hermes-plugin 이 같은 순서로 센다)."""
     lines, number = ["**원문 목록**"], 0
     for section in issue["sections"]:
         lines += ["", f"**{slack_text(section['name'])}**"]
@@ -805,32 +802,21 @@ def hermes_send(target, text):
     return hermes_run("send", "--to", target, "--file", str(body), "--json")
 
 
-def send_blocks(target, text, blocks):
-    """접었다 펴는 알림을 보낸다. text 는 휴대폰 알림에 뜨는 글이다."""
+def send_blocks(target, thread, text, blocks):
+    """접었다 펴는 칸을 스레드에 단다. text 는 휴대폰 알림에 뜨는 글이다."""
     body = WORK / "blocks.json"
-    write_json(body, {"channel": target.split(":")[1], "text": text, "blocks": blocks})
+    write_json(body, {"channel": target.split(":")[1], "thread": thread, "text": text, "blocks": blocks})
     return hermes_run("slack-blocks", "--file", str(body))
 
 
 def announce(issue, live):
-    """접었다 펴는 알림을 올린다. 안 되면 예전처럼 글로 올리고 스레드에 원문 목록을 단다. 그것도 안 되면 알림만 출력한다."""
+    """알림을 올리고 그 스레드에 기사별로 접힌 칸을 단다. 직접 보낼 수 없으면 알림만 출력한다."""
     target = os.environ.get("FETIMES_SLACK_TARGET")
     if not target:
         print(slack_message(issue, live))
         return
-    folded = True
     try:
-        try:
-            thread = send_blocks(target, f"🗞️ FETimes 제{issue['no']}호: {slack_text(issue['headline'])}", slack_blocks(issue, live))
-        except subprocess.TimeoutExpired:
-            raise  # 이미 올라갔을 수 있으므로 다시 보내지 않는다
-        except (RuntimeError, OSError) as error:
-            log(f"접이식 알림 실패, 글로 보냄: {error}")
-            folded = False
-            thread = hermes_send(target, slack_message(issue, live))
-    except subprocess.TimeoutExpired:
-        log("Slack 전송 결과를 확인하지 못했습니다")
-        return
+        thread = hermes_send(target, slack_message(issue, live))
     except (RuntimeError, OSError, subprocess.SubprocessError) as error:
         log(str(error))
         print(slack_message(issue, live))
@@ -839,9 +825,15 @@ def announce(issue, live):
     threads = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     threads[thread] = issue["date"]
     write_json(path, dict(list(threads.items())[-400:]))
-    if folded:
-        log(f"Slack 접이식 알림 전송: {thread}")
+    try:
+        send_blocks(target, thread, "기사별 요약", slack_article_blocks(issue))
+        log(f"Slack 알림과 기사별 요약 전송: {thread}")
         return
+    except subprocess.TimeoutExpired:
+        log("기사별 요약 전송 결과를 확인하지 못했습니다")  # 이미 올라갔을 수 있어 다시 보내지 않는다
+        return
+    except (RuntimeError, OSError) as error:
+        log(f"접이식 전송 실패, 글로 보냄: {error}")
     try:
         hermes_send(f"{target}:{thread}", slack_article_list(issue))
         log(f"Slack 알림과 원문 목록 전송: {thread}")
