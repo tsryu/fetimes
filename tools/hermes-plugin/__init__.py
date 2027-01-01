@@ -1,16 +1,21 @@
-"""FETimes 스레드에서 "1,2,3" 처럼 번호를 받으면 해당 글의 요약을,
+"""FETimes 스레드에서 "1,2,3" 처럼 번호를 받으면 글마다 댓글 하나씩 요약을,
 "3 공유" 처럼 받으면 팀원에게 전할 문구를 스레드에 올린다.
 
 둘 다 발행할 때 이미 만들어 두었으므로 AI 를 부르지 않고 바로 답한다.
 번호가 아닌 말은 건드리지 않아 평소처럼 비서가 대답한다.
+
+`hermes slack-blocks --file 파일.json` 명령도 더한다. `hermes send` 는 글만 보낼 수 있어서,
+접었다 펴는 블록(container)이 든 메시지는 발행 프로그램들이 이 명령으로 보낸다.
 """
 import json
 import logging
 import pathlib
 import re
+import urllib.request
 
 logger = logging.getLogger(__name__)
 HERE = pathlib.Path(__file__).resolve().parent
+SLACK_POST = "https://slack.com/api/chat.postMessage"
 
 FILLER = re.compile(r"(번째|번|글들?|기사|내용|요약|정리|자세히|설명|보여|알려|해|줘요?|주세요|줄래|좀|이랑|랑|하고|그리고|과|와|의|을|를|은|는|도|and)")
 SHARE_FILLER = re.compile(r"(공유|팀원들?|팀|동료들?|에게|한테|에|용|으로|로|할게|할거야|할|거|싶어|싶은|문구|말투|써|만들어|복사)")
@@ -71,6 +76,7 @@ def link(url):
 
 
 def render(articles, numbers):
+    """글마다 댓글 하나씩 올릴 요약 목록."""
     known = [n for n in numbers if 1 <= n <= len(articles)]
     parts = []
     for number in known:
@@ -83,7 +89,7 @@ def render(articles, numbers):
         parts.append("\n".join(lines))
     if len(known) < len(numbers):
         parts.append(f"이 호에는 1번부터 {len(articles)}번까지 있습니다.")
-    return "\n\n".join(parts)
+    return parts
 
 
 def render_shares(articles, numbers):
@@ -106,6 +112,7 @@ async def on_message(event, gateway, **_):
     source = event.source
     if getattr(source.platform, "value", "") != "slack":
         return None
+    sent = 0
     try:
         articles = load_articles(source.thread_id)
         if not articles:
@@ -114,22 +121,65 @@ async def on_message(event, gateway, **_):
         numbers, share = parse_request(raw.get("text") or event.text, len(articles))
         if not numbers:
             return None
-        content = render(articles, numbers)
+        replies = render(articles, numbers)
         known = [n for n in numbers if 1 <= n <= len(articles)]
         if share and known:
             if not all(articles[n - 1]["share"] for n in known):
                 return {"action": "rewrite", "text": ask_agent(articles, known)}
-            content = render_shares(articles, known)
-        result = await gateway.adapters[source.platform].send(
-            source.chat_id, content, metadata={"thread_id": source.thread_id})
-        if not result.success:
-            logger.warning("FETimes 답글 실패: %s", result.error)
+            replies = [render_shares(articles, known)]
+        for reply in replies:
+            result = await gateway.adapters[source.platform].send(
+                source.chat_id, reply, metadata={"thread_id": source.thread_id})
+            if result.success:
+                sent += 1
+            else:
+                logger.warning("FETimes 답글 실패: %s", result.error)
+        if not sent:
             return None
     except Exception:
         logger.exception("FETimes 스레드 처리 실패")
-        return None
+        if not sent:
+            return None
     return {"action": "skip", "reason": "fetimes-numbers"}
+
+
+def post_blocks(path):
+    """{channel, thread, text, blocks} 를 읽어 Slack 에 올린다. `hermes send` 와 같은 설정을 쓴다."""
+    from gateway.config import Platform, load_gateway_config
+    from hermes_cli.send_cmd import _load_hermes_env
+
+    message = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    _load_hermes_env()
+    slack = load_gateway_config().platforms.get(Platform("slack"))
+    token = str(getattr(slack, "token", None) or "").split(",")[0].strip()
+    if not token:
+        raise RuntimeError("Slack 연결 설정을 찾지 못했습니다")
+    payload = {"channel": message["channel"], "text": message["text"], "blocks": message["blocks"],
+               "unfurl_links": False, "unfurl_media": False}
+    if message.get("thread"):
+        payload["thread_ts"] = message["thread"]
+    request = urllib.request.Request(SLACK_POST, data=json.dumps(payload).encode(), headers={
+        "Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=utf-8"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        answer = json.load(response)
+    if not answer.get("ok"):
+        raise RuntimeError(f"{answer.get('error')} {answer.get('errors') or ''}".strip())
+    return answer["ts"]
+
+
+def blocks_command(args):
+    try:
+        answer = {"success": True, "message_id": post_blocks(args.file)}
+    except Exception as error:
+        answer = {"success": False, "error": f"{type(error).__name__}: {error}"[:500]}
+    print(json.dumps(answer))
+    raise SystemExit(0 if answer["success"] else 1)
 
 
 def register(ctx):
     ctx.register_hook("pre_gateway_dispatch", on_message)
+    try:
+        ctx.register_cli_command("slack-blocks", help="접었다 펴는 블록이 든 메시지를 Slack 에 올린다",
+                                 setup_fn=lambda parser: parser.add_argument("--file", required=True), handler_fn=blocks_command)
+    except Exception:
+        logger.exception("slack-blocks 명령 등록 실패")
