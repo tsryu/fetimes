@@ -696,6 +696,17 @@ def push(issue):
     git("push", "origin", "HEAD:main")
 
 
+def start_deploy():
+    """GitHub Actions 안에서는 봇이 올린 커밋이 배포를 부르지 않으므로 배포 작업을 직접 연다."""
+    if not os.environ.get("FETIMES_DISPATCH_DEPLOY"):
+        return
+    done = subprocess.run(["gh", "workflow", "run", "deploy.yml", "--ref", "main"], cwd=ROOT, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=120)
+    if done.returncode:
+        raise RuntimeError(f"배포 시작 실패: {(done.stderr or done.stdout).strip()[-300:]}")
+    log("배포 작업 시작")
+
+
 def wait_until_live(date, minutes=15):
     deadline = time.monotonic() + minutes * 60
     while time.monotonic() < deadline:
@@ -796,7 +807,37 @@ def hermes_run(*args):
     return str(answer["message_id"])
 
 
+def slack_api(method, payload):
+    """Hermes 없이 Slack 봇 토큰(SLACK_BOT_TOKEN)으로 바로 보낸다."""
+    request = urllib.request.Request(
+        f"https://slack.com/api/{method}",
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json; charset=utf-8", "Authorization": f"Bearer {os.environ['SLACK_BOT_TOKEN']}"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            answer = json.loads(response.read())
+    except TimeoutError as error:
+        # 이미 올라갔을 수 있으므로 다시 보내지 않게 Hermes 시간 초과와 같게 다룬다
+        raise subprocess.TimeoutExpired(method, 60) from error
+    if not answer.get("ok") or not answer.get("ts"):
+        raise RuntimeError(f"Slack 전송 실패: {answer.get('error')}")
+    return str(answer["ts"])
+
+
+def split_target(target):
+    """"slack:채널" 또는 "slack:채널:스레드" 를 (채널, 스레드) 로 나눈다."""
+    parts = target.split(":")
+    return parts[1], (parts[2] if len(parts) > 2 else None)
+
+
 def hermes_send(target, text):
+    if os.environ.get("SLACK_BOT_TOKEN"):
+        channel, thread = split_target(target)
+        payload = {"channel": channel, "markdown_text": text, "unfurl_links": False}
+        if thread:
+            payload["thread_ts"] = thread
+        return slack_api("chat.postMessage", payload)
     body = WORK / "message.txt"
     body.write_text(text, encoding="utf-8")
     return hermes_run("send", "--to", target, "--file", str(body), "--json")
@@ -804,6 +845,9 @@ def hermes_send(target, text):
 
 def send_blocks(target, thread, text, blocks):
     """접었다 펴는 칸을 스레드에 단다. text 는 휴대폰 알림에 뜨는 글이다."""
+    if os.environ.get("SLACK_BOT_TOKEN"):
+        return slack_api("chat.postMessage", {"channel": split_target(target)[0], "thread_ts": thread, "text": text,
+                                              "blocks": blocks, "unfurl_links": False})
     body = WORK / "blocks.json"
     write_json(body, {"channel": target.split(":")[1], "thread": thread, "text": text, "blocks": blocks})
     return hermes_run("slack-blocks", "--file", str(body))
@@ -892,6 +936,7 @@ def main():
             log(f"08:00 까지 {remaining:.0f}초 기다림")
             time.sleep(remaining)
         push(issue)
+        start_deploy()
         live = wait_until_live(date)
         log("배포 확인" if live else "배포 확인 시간 초과")
         announce(issue, live)
